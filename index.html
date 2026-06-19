@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kill pack — UI/UX Дизайнер</title>
+<meta name="description" content="kill pack — UI/UX дизайнер. Портфолио работ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  :root {
+    --bg: #0A0A0B;
+    --ink: #F5F4F0;
+    --accent: #FF3D2E;
+    --grey: #6B6B6E;
+    --line: rgba(245,244,240,0.12);
+
+    --font-display: 'Archivo Black', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: auto; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ===== SMOOTH SCROLL WRAPPER ===== */
+  /* #smooth-content держит весь контент и двигается через translateY с инерцией,
+     пока body растягивается на нужную высоту через #scroll-height, чтобы
+     нативный скроллбар работал как обычно */
+  #smooth-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    will-change: transform;
+  }
+
+  #scroll-height {
+    width: 1px;
+    pointer-events: none;
+  }
+
+  /* лёгкий параллакс-слой для иллюстраций внутри тайлов */
+  [data-speed] {
+    will-change: transform;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  img, video { display: block; max-width: 100%; }
+
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  /* ===== NAV ===== */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px clamp(20px, 5vw, 56px);
+    mix-blend-mode: difference;
+  }
+
+  .nav a { font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.04em; }
+
+  /* ===== HERO — fullscreen video ===== */
+  .hero {
+    position: relative;
+    height: 100svh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+  }
+
+  .hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* ↓↓↓ ЗАМЕНИ путь ниже на своё видео с дымом ↓↓↓ */
+  }
+
+  .hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10,10,11,0.35) 0%, rgba(10,10,11,0.15) 40%, rgba(10,10,11,0.85) 100%);
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  .hero__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fade-up 0.8s ease forwards 0.2s;
+  }
+
+  .hero__name {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 13vw, 9rem);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fade-up 0.9s ease forwards 0.4s;
+  }
+
+  .hero__role {
+    margin-top: 24px;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: var(--grey);
+    opacity: 0;
+    animation: fade-up 0.8s ease forwards 0.6s;
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero__scroll {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    animation: fade-up 0.8s ease forwards 1s;
+  }
+
+  .hero__scroll-line {
+    width: 1px;
+    height: 36px;
+    background: var(--grey);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero__scroll-line::after {
+    content: '';
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--ink);
+    animation: scroll-line 1.8s ease-in-out infinite;
+  }
+
+  @keyframes scroll-line {
+    0% { top: -100%; }
+    50% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  /* ===== INTRO TEXT ===== */
+  .intro {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: clamp(100px, 16vw, 180px) clamp(20px, 5vw, 56px);
+  }
+
+  .intro p {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3.4vw, 2.4rem);
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+  }
+
+  .intro p .dim { color: var(--grey); }
+  .intro p .accent { color: var(--accent); }
+
+  /* ===== WORK — bento grid ===== */
+  .work {
+    padding: 0 clamp(20px, 5vw, 56px) clamp(80px, 10vw, 140px);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .work__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .work__head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    text-transform: uppercase;
+  }
+
+  .work__count {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--grey);
+  }
+
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+
+  .tile {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #151517;
+    border: 1px solid var(--line);
+    aspect-ratio: 4/3;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+  }
+
+  .tile:hover { border-color: var(--accent); }
+
+  .tile--w2 { grid-column: span 2; }
+  .tile--w3 { grid-column: span 3; }
+  .tile--w4 { grid-column: span 4; }
+  .tile--w6 { grid-column: span 6; }
+
+  .tile__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.2,0.8,0.2,1);
+  }
+
+  .tile:hover .tile__art { transform: scale(1.06); }
+
+  .tile__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(10,10,11,0.92) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 22px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .tile:hover .tile__overlay { opacity: 1; }
+
+  .tile__tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .tile__title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    text-transform: uppercase;
+  }
+
+  /* ===== ABOUT ===== */
+  .about {
+    padding: clamp(80px, 10vw, 140px) clamp(20px, 5vw, 56px);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: clamp(32px, 6vw, 80px);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .about__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .about__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    text-transform: uppercase;
+    margin-top: 16px;
+    line-height: 1.3;
+  }
+
+  .about__text p {
+    color: var(--grey);
+    margin-bottom: 18px;
+    max-width: 56ch;
+  }
+
+  .about__skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    color: var(--ink);
+  }
+
+  /* ===== SKILLS / STACK ===== */
+  .skills {
+    border-top: 1px solid var(--line);
+    padding: clamp(60px, 8vw, 100px) clamp(20px, 5vw, 56px);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .skills__head {
+    margin-bottom: 48px;
+  }
+
+  .skills__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .skills__group {
+    background: var(--bg);
+    padding: 32px 28px;
+    transition: background 0.25s ease;
+  }
+
+  .skills__group:hover {
+    background: #151517;
+  }
+
+  .skills__group-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  .skills__list li {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.92rem;
+    padding: 8px 0;
+    color: var(--ink);
+  }
+
+  .skills__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--grey);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 900px) {
+    .skills__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 560px) {
+    .skills__grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== CONTACT ===== */
+  .contact {
+    border-top: 1px solid var(--line);
+    padding: clamp(80px, 12vw, 160px) clamp(20px, 5vw, 56px);
+    text-align: center;
+  }
+
+  .contact__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .contact__title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 7vw, 5rem);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .contact__email {
+    display: inline-block;
+    margin-top: 36px;
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--ink);
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .contact__email:hover { color: var(--accent); border-color: var(--accent); }
+
+  .contact__socials {
+    margin-top: 60px;
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .contact__socials a {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--grey);
+    transition: color 0.2s ease;
+  }
+
+  .contact__socials a:hover { color: var(--ink); }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 28px clamp(20px, 5vw, 56px) 40px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--grey);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ===== reveal on scroll ===== */
+  [data-animate] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  [data-animate].is-visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .tile--w2, .tile--w3, .tile--w4, .tile--w6 { grid-column: span 2; }
+    .about { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 560px) {
+    .bento { grid-template-columns: 1fr; }
+    .tile--w2, .tile--w3, .tile--w4, .tile--w6 { grid-column: span 1; }
+  }
+
+</style>
+</head>
+<body>
+
+<div id="smooth-wrapper">
+
+<header class="nav">
+  <a href="#top">kill pack</a>
+  <a href="#contact">написать →</a>
+</header>
+
+<!-- HERO: fullscreen video background -->
+<section class="hero" id="top">
+  <video
+    class="hero__video"
+    src="smoke.mp4"
+    autoplay
+    muted
+    loop
+    playsinline
+    data-speed="0.15"
+  ></video>
+  <!--
+    ↑ ЗАМЕНИ "smoke.mp4" на путь к своему видео с дымом.
+    Положи файл видео рядом с этим index.html и назови его smoke.mp4,
+    либо поменяй имя файла в строке выше на своё.
+  -->
+  <div class="hero__overlay"></div>
+
+  <div class="hero__content">
+    <p class="hero__eyebrow">UI / UX дизайнер</p>
+    <h1 class="hero__name">kill pack</h1>
+    <p class="hero__role">Делаю интерфейсы, которыми приятно пользоваться</p>
+  </div>
+
+  <div class="hero__scroll">
+    <span>скролл</span>
+    <span class="hero__scroll-line"></span>
+  </div>
+</section>
+
+<!-- INTRO STATEMENT -->
+<section class="intro" data-animate>
+  <p>
+    Я <span class="accent">kill pack</span> — проектирую цифровые продукты,
+    <span class="dim">которые понятны с первого взгляда</span> и приятны в работе.
+    Превращаю сложные задачи в <span class="accent">простые интерфейсы</span>.
+  </p>
+</section>
+
+<!-- WORK: bento grid -->
+<section class="work" id="work">
+  <div class="work__head">
+    <h2>Работы</h2>
+    <span class="work__count">03 проекта</span>
+  </div>
+
+  <div class="bento">
+    <!--
+      Карточки кликабельные — ведут на живые версии проектов (target="_blank").
+      Чтобы поменять превью на скриншот вместо SVG-заглушки:
+      замени <svg class="tile__art">...</svg> на
+      <img class="tile__art" src="projects/project1.jpg" alt="Название проекта">
+    -->
+
+    <a class="tile tile--w6" href="https://darkangela.netlify.app/" target="_blank" rel="noopener" data-animate>
+      <svg class="tile__art" viewBox="0 0 900 380" preserveAspectRatio="xMidYMid slice">
+        <rect width="900" height="380" fill="#0D0F0E"/>
+        <rect x="0" y="0" width="900" height="2" fill="#FF3D2E" opacity="0.6"/>
+        <circle cx="760" cy="90" r="130" fill="#FF3D2E" opacity="0.12"/>
+        <rect x="70" y="160" width="3" height="160" fill="#FF3D2E" opacity="0.5"/>
+        <rect x="90" y="190" width="300" height="14" rx="2" fill="#F5F4F0" opacity="0.85"/>
+        <rect x="90" y="220" width="200" height="14" rx="2" fill="#F5F4F0" opacity="0.4"/>
+        <rect x="90" y="260" width="140" height="36" rx="4" fill="none" stroke="#FF3D2E" stroke-width="1.5"/>
+      </svg>
+      <div class="tile__overlay">
+        <span class="tile__tag">Cyber UI · Лендинг</span>
+        <h3 class="tile__title">Dark Angela — Control</h3>
+      </div>
+    </a>
+
+    <a class="tile tile--w3" href="https://darkangelaaa.netlify.app/" target="_blank" rel="noopener" data-animate>
+      <svg class="tile__art" viewBox="0 0 450 450" preserveAspectRatio="xMidYMid slice">
+        <rect width="450" height="450" fill="#0D0F0E"/>
+        <rect x="0" y="0" width="2" height="450" fill="#FF3D2E" opacity="0.6"/>
+        <circle cx="225" cy="160" r="90" fill="none" stroke="#FF3D2E" stroke-width="1.5" opacity="0.6"/>
+        <circle cx="225" cy="160" r="40" fill="#FF3D2E" opacity="0.25"/>
+        <rect x="80" y="300" width="220" height="14" rx="2" fill="#F5F4F0" opacity="0.7"/>
+        <rect x="80" y="328" width="140" height="14" rx="2" fill="#F5F4F0" opacity="0.35"/>
+      </svg>
+      <div class="tile__overlay">
+        <span class="tile__tag">Cyber UI · Интерфейс</span>
+        <h3 class="tile__title">Dark Angela — Core</h3>
+      </div>
+    </a>
+
+    <a class="tile tile--w3" href="https://darkangelaaaaa.netlify.app/" target="_blank" rel="noopener" data-animate>
+      <svg class="tile__art" viewBox="0 0 450 450" preserveAspectRatio="xMidYMid slice">
+        <rect width="450" height="450" fill="#0D0F0E"/>
+        <rect x="0" y="448" width="450" height="2" fill="#FF3D2E" opacity="0.6"/>
+        <rect x="60" y="60" width="330" height="2" fill="#F5F4F0" opacity="0.15"/>
+        <rect x="60" y="100" width="180" height="14" rx="2" fill="#F5F4F0" opacity="0.8"/>
+        <rect x="60" y="130" width="280" height="14" rx="2" fill="#F5F4F0" opacity="0.35"/>
+        <rect x="60" y="180" width="100" height="100" rx="6" fill="#FF3D2E" opacity="0.2"/>
+        <rect x="180" y="180" width="100" height="100" rx="6" fill="none" stroke="#FF3D2E" stroke-width="1.5" opacity="0.5"/>
+      </svg>
+      <div class="tile__overlay">
+        <span class="tile__tag">Cyber UI · Панель</span>
+        <h3 class="tile__title">Dark Angela — Panel</h3>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about" data-animate>
+  <div>
+    <p class="about__eyebrow">Обо мне</p>
+    <h2 class="about__title">Дизайнер, который сам пишет код</h2>
+  </div>
+  <div class="about__text">
+    <p>
+      Уже больше 6 лет работаю на стыке дизайна и разработки. Начинал
+      как программист, поэтому каждый макет проектирую с пониманием того,
+      как он будет жить в коде — не абстрактные картинки, а интерфейсы,
+      которые реально собираются и работают.
+    </p>
+    <p>
+      Закрываю полный цикл: от исследования и прототипа в Figma
+      до готовой вёрстки. Это убирает разрыв между дизайнером и
+      разработчиком — макет не теряется при передаче, потому что
+      я сам его передаю себе.
+    </p>
+    <div class="about__skills">
+      <span class="pill">Figma</span>
+      <span class="pill">UX-исследования</span>
+      <span class="pill">Дизайн-системы</span>
+      <span class="pill">Прототипирование</span>
+      <span class="pill">Motion-дизайн</span>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS / STACK -->
+<section class="skills" id="skills" data-animate>
+  <div class="skills__head">
+    <p class="about__eyebrow">Навыки</p>
+    <h2 class="about__title">Языки и стек</h2>
+  </div>
+
+  <div class="skills__grid">
+
+    <div class="skills__group">
+      <span class="skills__group-label">Языки</span>
+      <ul class="skills__list">
+        <li><span class="skills__dot"></span>JavaScript / TypeScript</li>
+        <li><span class="skills__dot"></span>HTML / CSS</li>
+        <li><span class="skills__dot"></span>Python</li>
+      </ul>
+    </div>
+
+    <div class="skills__group">
+      <span class="skills__group-label">Фреймворки</span>
+      <ul class="skills__list">
+        <li><span class="skills__dot"></span>React</li>
+        <li><span class="skills__dot"></span>Node.js</li>
+        <li><span class="skills__dot"></span>Next.js</li>
+      </ul>
+    </div>
+
+    <div class="skills__group">
+      <span class="skills__group-label">Инструменты</span>
+      <ul class="skills__list">
+        <li><span class="skills__dot"></span>Figma</li>
+        <li><span class="skills__dot"></span>Git / GitHub</li>
+        <li><span class="skills__dot"></span>VS Code</li>
+      </ul>
+    </div>
+
+    <div class="skills__group">
+      <span class="skills__group-label">Опыт</span>
+      <ul class="skills__list">
+        <li><span class="skills__dot"></span>6+ лет в разработке</li>
+        <li><span class="skills__dot"></span>UI/UX дизайн</li>
+        <li><span class="skills__dot"></span>Frontend-разработка</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact" data-animate>
+  <p class="contact__eyebrow">Контакты</p>
+  <h2 class="contact__title">Связаться со мной</h2>
+
+  <div class="contact__socials">
+    <a href="https://t.me/pilol9" target="_blank" rel="noopener noreferrer">
+      Telegram
+    </a>
+
+    <a href="https://github.com/darkksoul0213-eng" target="_blank" rel="noopener noreferrer">
+      GitHub
+    </a>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>© 2026 kill pack</span>
+  <a href="#top">наверх ↑</a>
+</footer>
+
+</div><!-- /#smooth-wrapper -->
+
+<!-- этот пустой div растягивает страницу на реальную высоту контента,
+     чтобы нативный скроллбар работал нормально, пока сам контент
+     визуально двигается через #smooth-wrapper с инерцией -->
+<div id="scroll-height"></div>
+
+<script>
+  /* ============================================
+     ПЛАВНЫЙ ИНЕРЦИОННЫЙ СКРОЛЛ (lerp smooth scroll)
+     Без внешних библиотек. Уважает prefers-reduced-motion.
+  ============================================ */
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const wrapper = document.getElementById('smooth-wrapper');
+  const heightEl = document.getElementById('scroll-height');
+  const parallaxEls = document.querySelectorAll('[data-speed]');
+
+  let currentY = 0;   // текущая (анимированная) позиция
+  let targetY = 0;    // целевая позиция = window.scrollY
+  const ease = 0.085;  // чем меньше — тем "тягучее" инерция (0.05–0.15 хороший диапазон)
+
+  function setHeight() {
+    // высота фейковой прокрутки = реальная высота контента
+    heightEl.style.height = wrapper.offsetHeight + 'px';
+  }
+
+  function onScroll() {
+    targetY = window.scrollY;
+  }
+
+  function raf() {
+    // линейная интерполяция: плавно подтягиваем currentY к targetY
+    currentY += (targetY - currentY) * ease;
+
+    // при очень маленькой разнице — снэп, чтобы не было дрожания в конце
+    if (Math.abs(targetY - currentY) < 0.05) {
+      currentY = targetY;
+    }
+
+    wrapper.style.transform = `translate3d(0, ${-currentY}px, 0)`;
+
+    // лёгкий параллакс на элементах с data-speed (например, видео в hero)
+    parallaxEls.forEach(el => {
+      const speed = parseFloat(el.dataset.speed) || 0;
+      const offset = currentY * speed;
+      el.style.transform = `translate3d(0, ${offset}px, 0) scale(1.15)`;
+    });
+
+    requestAnimationFrame(raf);
+  }
+
+  if (!prefersReducedMotion) {
+    window.addEventListener('resize', setHeight);
+    window.addEventListener('load', setHeight);
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // пересчитываем высоту, если контент догрузился (шрифты, видео-метаданные)
+    setTimeout(setHeight, 300);
+    setTimeout(setHeight, 1000);
+
+    setHeight();
+    requestAnimationFrame(raf);
+  } else {
+    // при reduced-motion просто отключаем кастомную инерцию —
+    // обычный нативный скролл, без translate-трюков
+    wrapper.style.position = 'static';
+    heightEl.style.display = 'none';
+  }
+
+  // ===== плавный скролл по ссылкам-якорям (#work, #about, #contact) =====
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const id = link.getAttribute('href');
+      const target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+
+      // позиция таргета внутри smooth-wrapper (а не offsetTop от body,
+      // т.к. wrapper зафиксирован) — берём через getBoundingClientRect
+      const targetTop = target.getBoundingClientRect().top + window.scrollY;
+
+      window.scrollTo({
+        top: targetTop,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    });
+  });
+
+  // ===== reveal on scroll (как раньше) =====
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('is-visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
